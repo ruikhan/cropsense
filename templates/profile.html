@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Profile — CropSense AI{% endblock %}
+{% block page_title %}◉ My Profile{% endblock %}
+{% block content %}
+
+<div class="profile-header">
+  <div class="avatar-lg" data-color="{{ user.avatar_color }}">{{ user.name[0].upper() }}</div>
+  <div>
+    <div class="profile-name">{{ user.name }}</div>
+    <div class="profile-farm">{{ user.farm_name or 'No farm name set' }}</div>
+    <div class="profile-loc">📍 {{ user.location or 'No location set' }}</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:12px;">
+    <div style="text-align:center;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 20px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--text);">{{ stats.total or 0 }}</div>
+      <div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Total Scans</div>
+    </div>
+    <div style="text-align:center;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 20px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--green);">{{ stats.healthy or 0 }}</div>
+      <div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Healthy</div>
+    </div>
+    <div style="text-align:center;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 20px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--red);">{{ stats.critical or 0 }}</div>
+      <div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Critical</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card-title">Edit Profile</div>
+    {% if request.method=='POST' %}
+    <div class="alert alert-success">Profile updated!</div>
+    {% endif %}
+    <form method="POST" action="/profile" novalidate>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label" for="name">Full name</label>
+        <input class="form-input" type="text" id="name" name="name" value="{{ user.name }}" required/>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label" for="farm_name">Farm name</label>
+        <input class="form-input" type="text" id="farm_name" name="farm_name" value="{{ user.farm_name or '' }}" placeholder="e.g. Dela Cruz Farm"/>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" for="location">Location / Province</label>
+        <input class="form-input" type="text" id="location" name="location" value="{{ user.location or '' }}" placeholder="e.g. Batangas"/>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">API Configuration</div>
+    <p style="font-size:.85rem;color:var(--text-mid);margin-bottom:16px;line-height:1.6;">
+      To enable Claude Vision AI analysis, set the <code style="font-family:'JetBrains Mono',monospace;background:var(--bg-3);padding:2px 6px;border-radius:4px;font-size:.8rem;">ANTHROPIC_API_KEY</code> environment variable on your server.
+    </p>
+    <div style="background:var(--bg-3);border:1px solid var(--border-mid);border-radius:var(--radius-sm);padding:14px;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-mid);">
+      <div style="color:var(--text-dim);margin-bottom:6px;"># Set on Render dashboard</div>
+      ANTHROPIC_API_KEY = sk-ant-...
+    </div>
+    <p style="font-size:.78rem;color:var(--text-dim);margin-top:12px;">Without the API key, CropSense falls back to rule-based detection using filename hints and a disease knowledge base.</p>
+    <a href="https://console.anthropic.com" target="_blank" class="btn btn-secondary btn-sm mt-16">Get API Key →</a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.avatar-lg[data-color]').forEach(el => {
+    el.style.background = el.getAttribute('data-color');
+  });
+</script>
+{% endblock %}

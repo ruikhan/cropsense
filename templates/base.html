@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{% block title %}CropSense AI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <a href="/dashboard" class="brand-logo">
+        <div class="brand-icon-wrap">🌿</div>
+        <span class="brand-text">Crop<span>Sense</span></span>
+      </a>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Main</div>
+      <a href="/dashboard" class="nav-item {% if request.path=='/dashboard' %}active{% endif %}">
+        <span class="nav-icon">⊞</span> Dashboard
+      </a>
+      <a href="/scan" class="nav-item {% if request.path=='/scan' %}active{% endif %}">
+        <span class="nav-icon">◎</span> Scan Crop
+      </a>
+      <div class="nav-label">Records</div>
+      <a href="/history" class="nav-item {% if request.path=='/history' %}active{% endif %}">
+        <span class="nav-icon">≡</span> Scan History
+      </a>
+      <a href="/map" class="nav-item {% if request.path=='/map' %}active{% endif %}">
+        <span class="nav-icon">◈</span> Agri-Stores Map
+      </a>
+      <div class="nav-label">Account</div>
+      <a href="/profile" class="nav-item {% if request.path=='/profile' %}active{% endif %}">
+        <span class="nav-icon">◉</span> My Profile
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" data-color="{{ session.get('avatar_color','#84cc16') }}">
+          {{ session.get('user_name','F')[0].upper() }}
+        </div>
+        <div>
+          <div class="user-name-text">{{ session.get('user_name','Farmer') }}</div>
+          <div class="user-farm">{{ session.get('farm_name','My Farm') }}</div>
+          <a href="/logout" class="signout">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+      <div class="api-status">
+        <div class="status-dot {% if not api_active %}offline{% endif %}" id="api-dot"></div>
+        <span id="api-label">AI Vision {% if api_active %}Active{% else %}Rule-based{% endif %}</span>
+      </div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+
+<div class="scanning-overlay" id="scan-overlay">
+  <div class="scan-beam scan-corners"></div>
+  <div class="scan-status-text" id="scan-text">ANALYZING CROP...</div>
+</div>
+
+<script>
+  document.querySelectorAll('.avatar[data-color]').forEach(el => {
+    el.style.background = el.getAttribute('data-color');
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

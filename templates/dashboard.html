@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — CropSense AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="stats-row">
+  <div class="stat-card" style="--stat-color:var(--lime);">
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-label">Total Scans</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--red);">
+    <div class="stat-value">{{ alerts }}</div>
+    <div class="stat-label">High Alerts</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--green);">
+    <div class="stat-value">{{ healthy }}</div>
+    <div class="stat-label">Healthy</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--cyan);">
+    <div class="stat-value">{{ crops|length }}</div>
+    <div class="stat-label">Crop Types</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div>
+    <div class="d-flex justify-between align-center mb-16">
+      <div class="section-head">Recent Scans</div>
+      <a href="/scan" class="btn btn-primary btn-sm">+ New Scan</a>
+    </div>
+    {% if recent %}
+    <div class="scan-list">
+      {% for s in recent %}
+      <a href="/result/{{ s.id }}" class="scan-item">
+        <div class="scan-thumb">
+          {% if s.image_path %}<img src="/{{ s.image_path }}" alt="scan"/>
+          {% else %}🌿{% endif %}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="scan-disease">{{ s.disease_name }}</div>
+          <div class="scan-meta">{{ s.crop_type }} &nbsp;·&nbsp;
+            <span class="severity-badge severity-{{ s.severity|lower }}">{{ s.severity }}</span>
+          </div>
+        </div>
+        <div class="scan-time">{{ s.created_at[:10] }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="recent-empty">
+      <div style="font-size:2.5rem;margin-bottom:10px;opacity:.3;">🌿</div>
+      No scans yet. Start by scanning a crop!
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="section-head mb-16">Quick Scan</div>
+    <div class="card" style="text-align:center;padding:32px 20px;">
+      <div style="font-size:3rem;margin-bottom:12px;">📷</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:8px;">Scan a crop now</div>
+      <div style="font-size:.82rem;color:var(--text-mid);margin-bottom:20px;">Point your camera or upload a photo to detect diseases instantly</div>
+      <a href="/scan" class="btn btn-primary btn-full">Open Scanner</a>
+      <a href="/map" class="btn btn-secondary btn-full mt-16">Find Agri-Stores Nearby</a>
+    </div>
+
+    <div class="section-head mt-24 mb-16">Supported Crops</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      {% for crop in crops %}
+      <span style="font-size:.75rem;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text-mid);">{{ crop }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

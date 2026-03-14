@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Scan History — CropSense AI{% endblock %}
+{% block page_title %}≡ Scan History{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+  <div class="section-head" style="margin-bottom:0;">{{ scans|length }} scan{{ 's' if scans|length != 1 }}</div>
+  <a href="/scan" class="btn btn-primary btn-sm">+ New Scan</a>
+</div>
+
+{% if scans %}
+<div class="scan-list">
+  {% for s in scans %}
+  <div class="scan-item" style="text-decoration:none;">
+    <div class="scan-thumb">
+      {% if s.image_path %}<img src="/{{ s.image_path }}" alt="crop"/>
+      {% else %}🌿{% endif %}
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div class="scan-disease">{{ s.disease_name }}</div>
+      <div class="scan-meta">
+        {{ s.crop_type }} &nbsp;·&nbsp;
+        <span class="severity-badge severity-{{ s.severity|lower }}">{{ s.severity }}</span>
+        &nbsp;·&nbsp;
+        <span style="font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-dim);">{{ s.ai_method }}</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <span class="scan-time">{{ s.created_at[:10] }}</span>
+      <div style="display:flex;gap:6px;">
+        <a href="/result/{{ s.id }}" class="btn btn-secondary btn-sm">View</a>
+        <form method="POST" action="/delete-scan/{{ s.id }}" style="display:inline;" onsubmit="return confirm('Delete?')">
+          <button type="submit" class="btn btn-danger btn-sm">✕</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="recent-empty">
+  <div style="font-size:3rem;margin-bottom:12px;opacity:.3;">🌿</div>
+  No scans yet. <a href="/scan" style="color:var(--lime);">Scan your first crop →</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>CropSense AI — Sign In</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-hero">
+    <div class="auth-hero-grid"></div>
+    <div class="auth-hero-content">
+      <span class="auth-hero-icon">🌿</span>
+      <h1 class="auth-hero-title">Detect crop disease<br>with <em>AI precision</em></h1>
+      <p class="auth-hero-sub">Point. Shoot. Diagnose. CropSense AI analyzes your crops in seconds and gives you actionable treatment plans.</p>
+      <ul class="feature-list">
+        <li>Claude Vision AI + rule-based fallback</li>
+        <li>Disease ID, severity &amp; treatment plan</li>
+        <li>Camera capture + gallery upload</li>
+        <li>Filipino &amp; English support</li>
+        <li>Nearby agri-supply store finder</li>
+        <li>Full scan history &amp; tracking</li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-form-side">
+    <h2 class="auth-title">Sign in</h2>
+    <p class="auth-sub">No account? <a href="/register">Create one free →</a></p>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="POST" action="/login" novalidate>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-input" type="email" id="email" name="email" placeholder="you@farm.ph" required autocomplete="email"/>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password"/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Access CropSense →</button>
+    </form>
+    <div class="auth-demo">
+      demo@cropsense.ph &nbsp;/&nbsp; demo123
+    </div>
+  </div>
+</div>
+</body>
+</html>

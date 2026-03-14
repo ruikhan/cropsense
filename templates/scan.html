@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Scan Crop — CropSense AI{% endblock %}
+{% block page_title %}◎ Scan Crop{% endblock %}
+{% block content %}
+
+<form method="POST" action="/analyze" enctype="multipart/form-data" id="scan-form">
+  <div class="scan-layout">
+
+    <!-- IMAGE PANEL -->
+    <div>
+      <div class="section-head mb-16">Upload or Capture Image</div>
+
+      <!-- Camera capture (mobile) -->
+      <div style="display:flex;gap:10px;margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary" id="camera-btn" onclick="startCamera()">📷 Camera</button>
+        <button type="button" class="btn btn-secondary" id="stop-camera-btn" onclick="stopCamera()" style="display:none;">⏹ Stop Camera</button>
+        <button type="button" class="btn btn-primary" id="capture-btn" onclick="capturePhoto()" style="display:none;">⦿ Capture</button>
+      </div>
+
+      <video id="camera-stream" autoplay playsinline></video>
+      <canvas id="capture-canvas" style="display:none;"></canvas>
+
+      <label class="scan-zone" for="image-input" id="upload-zone">
+        <input type="file" id="image-input" name="image" accept="image/*" onchange="previewFile(event)"/>
+        <span class="scan-icon">🌿</span>
+        <div class="scan-label">Tap to upload from gallery</div>
+        <div class="scan-hint">JPG · PNG · WebP · Max 16MB</div>
+      </label>
+
+      <div id="preview-wrap" style="display:none;margin-top:12px;">
+        <div class="preview-img-wrap">
+          <img id="preview-img" src="" alt="Preview"/>
+        </div>
+        <button type="button" onclick="clearPreview()" class="btn btn-secondary btn-sm mt-16">✕ Remove image</button>
+      </div>
+    </div>
+
+    <!-- OPTIONS PANEL -->
+    <div class="scan-options-panel">
+      <div>
+        <div class="section-head mb-16">Scan Settings</div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="crop_type">Crop Type</label>
+          <select class="form-select" id="crop_type" name="crop_type" required aria-label="Select crop type" title="Select crop type">
+            {% for crop in crops %}
+            <option value="{{ crop }}">{{ crop }}</option>
+            {% endfor %}
+            <option value="Unknown">Other / Unknown</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label" for="lang">Analysis Language</label>
+          <select class="form-select" id="lang" name="lang" aria-label="Select language" title="Select language">
+            <option value="en">🇺🇸 English</option>
+            <option value="fil">🇵🇭 Filipino</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div style="background:var(--bg-3);border:1px solid var(--border-mid);border-radius:var(--radius-sm);padding:14px;">
+        <div style="font-size:.72rem;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">📸 Photo Tips</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+          {% for tip in [
+            'Focus on affected leaves or stems',
+            'Shoot in good natural light',
+            'Get within 20–30cm of plant',
+            'Include healthy & diseased parts',
+            'Avoid blurry or dark photos',
+          ] %}
+          <li style="font-size:.78rem;color:var(--text-mid);display:flex;gap:8px;align-items:flex-start;">
+            <span style="color:var(--lime-dim);font-family:'JetBrains Mono',monospace;">›</span>{{ tip }}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <input type="hidden" name="captured_image" id="captured-image-data"/>
+
+      <button type="submit" class="btn btn-primary btn-full" id="analyze-btn" onclick="showScanning()">
+        🔬 Analyze Crop
+      </button>
+
+      <div style="font-size:.72rem;color:var(--text-dim);text-align:center;font-family:'JetBrains Mono',monospace;">
+        AI Vision + Rule-based fallback
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let stream = null;
+
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    .then(s => {
+      stream = s;
+      const vid = document.getElementById('camera-stream');
+      vid.srcObject = s;
+      vid.style.display = 'block';
+      document.getElementById('upload-zone').style.display = 'none';
+      document.getElementById('camera-btn').style.display = 'none';
+      document.getElementById('stop-camera-btn').style.display = 'inline-flex';
+      document.getElementById('capture-btn').style.display = 'inline-flex';
+    })
+    .catch(() => alert('Camera not available. Please use gallery upload.'));
+}
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  document.getElementById('camera-stream').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'flex';
+  document.getElementById('camera-btn').style.display = 'inline-flex';
+  document.getElementById('stop-camera-btn').style.display = 'none';
+  document.getElementById('capture-btn').style.display = 'none';
+}
+
+function capturePhoto() {
+  const vid = document.getElementById('camera-stream');
+  const canvas = document.getElementById('capture-canvas');
+  canvas.width = vid.videoWidth;
+  canvas.height = vid.videoHeight;
+  canvas.getContext('2d').drawImage(vid, 0, 0);
+  const dataUrl = canvas.toDataURL('image/jpeg', .92);
+  document.getElementById('preview-img').src = dataUrl;
+  document.getElementById('preview-wrap').style.display = 'block';
+  document.getElementById('captured-image-data').value = dataUrl;
+  stopCamera();
+}
+
+function previewFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('preview-img').src = ev.target.result;
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('upload-zone').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPreview() {
+  document.getElementById('preview-img').src = '';
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'flex';
+  document.getElementById('image-input').value = '';
+  document.getElementById('captured-image-data').value = '';
+}
+
+function showScanning() {
+  const overlay = document.getElementById('scan-overlay');
+  overlay.style.display = 'flex';
+  const msgs = ['ANALYZING CROP...','DETECTING PATTERNS...','CHECKING DISEASE DB...','GENERATING REPORT...'];
+  let i = 0;
+  const txt = document.getElementById('scan-text');
+  const iv = setInterval(() => { txt.textContent = msgs[i++ % msgs.length]; }, 1200);
+  setTimeout(() => clearInterval(iv), 10000);
+}
+</script>
+{% endblock %}

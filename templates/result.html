@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Scan Result — CropSense AI{% endblock %}
+{% block page_title %}🔬 Scan Result{% endblock %}
+{% block content %}
+
+{% set sev = data.get('severity','Unknown')|lower %}
+{% set color = data.get('color','#84cc16') %}
+{% set confidence = scan.confidence or 0 %}
+{% set circ = 188.5 %}
+{% set dash = (confidence / 100 * circ)|round(1) %}
+
+<!-- HERO -->
+<div class="result-hero">
+  <!-- Confidence ring -->
+  <div class="confidence-ring">
+    <svg width="80" height="80" viewBox="0 0 80 80">
+      <circle class="ring-bg" cx="40" cy="40" r="30"/>
+      <circle class="ring-val" cx="40" cy="40" r="30"
+        stroke="{{ color }}"
+        stroke-dasharray="{{ dash }} {{ circ }}"
+        stroke-dashoffset="0"/>
+    </svg>
+    <div class="confidence-label">
+      <span class="confidence-pct">{{ confidence }}%</span>
+      <span class="confidence-sub">conf.</span>
+    </div>
+  </div>
+
+  <!-- Disease info -->
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+      <span class="severity-badge severity-{{ sev }}">{{ data.get('severity','Unknown') }}</span>
+      <span class="ai-badge">{{ '🤖 Claude Vision' if scan.ai_method=='claude' else '⚙ Rule-based' }}</span>
+    </div>
+    <div class="disease-name">{{ data.get('name','Unknown Disease') }}</div>
+    <div class="disease-name-fil">{{ data.get('name_fil','') }}</div>
+    <div class="disease-crop">Crop: {{ scan.crop_type }} &nbsp;·&nbsp; Scanned: {{ scan.created_at[:16] }}</div>
+  </div>
+
+  <!-- Urgency -->
+  <div>
+    <div class="urgency-box">
+      ⏱ {{ data.get('urgency','Monitor regularly') }}
+    </div>
+    {% if scan.image_path %}
+    <img src="/{{ scan.image_path }}" alt="Scanned crop"
+         style="max-width:120px;border-radius:var(--radius-sm);margin-top:10px;display:block;border:1px solid var(--border);"/>
+    {% endif %}
+  </div>
+</div>
+
+<!-- DETAILS GRID -->
+<div class="result-grid">
+  <!-- Symptoms -->
+  <div class="result-section">
+    <div class="result-section-title">🔍 Symptoms Observed</div>
+    <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6;">{{ data.get('symptoms','No data.') }}</p>
+  </div>
+
+  <!-- Causes -->
+  <div class="result-section">
+    <div class="result-section-title">🦠 Cause</div>
+    <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6;">{{ data.get('causes','No data.') }}</p>
+  </div>
+
+  <!-- Treatment EN -->
+  <div class="result-section">
+    <div class="result-section-title">💊 Treatment Steps (English)</div>
+    <ul class="treatment-list">
+      {% for t in data.get('treatments_en', []) %}
+      <li>{{ t }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Treatment FIL -->
+  <div class="result-section">
+    <div class="result-section-title">💊 Mga Hakbang (Filipino)</div>
+    <ul class="treatment-list">
+      {% for t in data.get('treatments_fil', []) %}
+      <li>{{ t }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Prevention -->
+  <div class="result-section" style="grid-column:1/-1;">
+    <div class="result-section-title">🛡 Prevention</div>
+    <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6;">{{ data.get('prevention','Maintain good agricultural practices and regular field monitoring.') }}</p>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+  <a href="/scan" class="btn btn-primary">+ New Scan</a>
+  <a href="/map" class="btn btn-secondary">🗺 Find Agri-Store</a>
+  <a href="/history" class="btn btn-secondary">≡ All Scans</a>
+  <button onclick="window.print()" class="btn btn-secondary">🖨 Print Report</button>
+  <form method="POST" action="/delete-scan/{{ scan.id }}" onsubmit="return confirm('Delete this scan?')" style="display:inline;">
+    <button type="submit" class="btn btn-danger btn-sm">🗑 Delete</button>
+  </form>
+</div>
+
+{% endblock %}
